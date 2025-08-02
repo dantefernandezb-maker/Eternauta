@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz de El Eternauta</title>
+    <!-- Incluye Tailwind CSS para un estilo moderno y responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background-color: #1f1f1f;
+            border-radius: 1.5rem;
+            padding: 2.5rem 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+        .btn {
+            background-color: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+        }
+        .btn:hover {
+            background-color: #2563eb;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(0, 0, 0, 0.2);
+        }
+        .answer-btn {
+            background-color: #4b5563;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.75rem;
+            font-weight: bold;
+            transition: all 0.2s ease-in-out;
+            width: 100%;
+            text-align: left;
+            margin-bottom: 0.5rem;
+        }
+        .answer-btn:hover {
+            background-color: #6b7280;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .correct {
+            background-color: #10b981;
+        }
+        .incorrect {
+            background-color: #ef4444;
+        }
+        .ranking-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ranking-item span {
+            font-size: 1.1rem;
+        }
+        @media (min-width: 640px) {
+            .btn {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container space-y-8">
+        <h1 class="text-3xl sm:text-4xl font-bold text-white mb-6">Quiz de El Eternauta</h1>
+        
+        <!-- Pantalla de inicio con ranking -->
+        <div id="start-screen" class="space-y-6">
+            <div id="ranking-container" class="space-y-4">
+                <h2 class="text-2xl font-bold text-white mb-2">Ranking de Jugadores</h2>
+                <ul id="ranking-list" class="space-y-2 bg-[#2d2d2d] p-4 rounded-lg text-left">
+                    <!-- El ranking se cargará aquí con JavaScript -->
+                </ul>
+            </div>
+            
+            <p class="text-base sm:text-lg mt-6">¡Ingresa tu nombre para comenzar a jugar!</p>
+            <input type="text" id="player-name" placeholder="Tu nombre" class="w-full p-3 rounded-lg bg-[#2d2d2d] text-white placeholder-gray-500 border border-[#444] focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <button id="start-btn" class="btn">Empezar Quiz</button>
+        </div>
+
+        <!-- Pantalla del Quiz -->
+        <div id="quiz-screen" class="hidden space-y-6 text-left">
+            <p id="question-text" class="text-xl sm:text-2xl font-semibold text-white"></p>
+            <div id="answers-container" class="space-y-4">
+                <!-- Los botones de respuesta se insertarán aquí con JavaScript -->
+            </div>
+        </div>
+
+        <!-- Pantalla de resultados -->
+        <div id="results-screen" class="hidden space-y-6">
+            <h2 class="text-2xl sm:text-3xl font-bold text-white">¡Quiz Terminado!</h2>
+            <p id="score-text" class="text-xl sm:text-2xl font-bold"></p>
+            <p id="saved-name-text" class="text-lg text-gray-400"></p>
+            <div class="space-y-4 sm:flex sm:gap-4 sm:space-y-0">
+                <button id="restart-btn" class="btn">Volver a jugar</button>
+                <button id="view-records-btn" class="btn bg-[#6b7280]">Ver puntajes</button>
+            </div>
+        </div>
+
+        <!-- Pantalla de puntajes (para ver el historial completo) -->
+        <div id="records-screen" class="hidden space-y-6 text-left">
+            <h2 class="text-2xl sm:text-3xl font-bold text-white text-center mb-6">Historial de Puntajes</h2>
+            <ul id="records-list" class="space-y-2 bg-[#2d2d2d] p-4 rounded-lg">
+                <!-- Los puntajes se insertarán aquí con JavaScript -->
+            </ul>
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mt-6">
+                <button id="back-to-start-btn" class="btn bg-[#6b7280]">Volver al inicio</button>
+                <button id="clear-records-trigger-btn" class="btn bg-[#ef4444]">Limpiar registro</button>
+            </div>
+        </div>
+
+        <!-- Modal para la clave de limpieza -->
+        <div id="clear-modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex justify-center items-center p-4">
+            <div class="bg-[#1f1f1f] p-6 sm:p-8 rounded-2xl shadow-xl w-full max-w-sm space-y-4 sm:space-y-6">
+                <h3 class="text-xl sm:text-2xl font-bold text-white">Ingresa la clave</h3>
+                <p>Para limpiar los puntajes, introduce la clave de seguridad:</p>
+                <input type="password" id="clear-key-input" placeholder="Clave" class="w-full p-3 rounded-lg bg-[#2d2d2d] text-white placeholder-gray-500 border border-[#444] focus:outline-none focus:ring-2 focus:ring-red-500">
+                <div class="flex justify-end gap-4">
+                    <button id="cancel-clear-btn" class="btn bg-[#6b7280] w-1/2">Cancelar</button>
+                    <button id="confirm-clear-btn" class="btn bg-[#ef4444] w-1/2">Confirmar</button>
+                </div>
+                <p id="clear-message" class="text-red-400 mt-4 hidden">Clave incorrecta.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Array de objetos con las preguntas, opciones y la respuesta correcta
+        const quizData = [
+            {
+                question: "¿Cuál es la profesión del protagonista, Juan Salvo?",
+                options: ["Arquitecto", "Escritor", "Científico", "Músico"],
+                answer: "Escritor"
+            },
+            {
+                question: "¿Qué nombre reciben los seres que invaden Buenos Aires y a los que se enfrentan los protagonistas?",
+                options: ["Los Morlocks", "Los Manos", "Los Morks", "Los Seres del espacio"],
+                answer: "Los Manos"
+            },
+            {
+                question: "¿Cómo se llama la hija de Juan Salvo?",
+                options: ["Alicia", "Elena", "Martita", "María"],
+                answer: "Martita"
+            }
+        ];
+
+        // Referencias a los elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const recordsScreen = document.getElementById('records-screen');
+        const clearModal = document.getElementById('clear-modal');
+
+        const playerNameInput = document.getElementById('player-name');
+        const startBtn = document.getElementById('start-btn');
+        const questionText = document.getElementById('question-text');
+        const answersContainer = document.getElementById('answers-container');
+        const scoreText = document.getElementById('score-text');
+        const savedNameText = document.getElementById('saved-name-text');
+        const restartBtn = document.getElementById('restart-btn');
+        const viewRecordsBtn = document.getElementById('view-records-btn');
+        const rankingList = document.getElementById('ranking-list');
+        const recordsList = document.getElementById('records-list');
+        const backToStartBtn = document.getElementById('back-to-start-btn');
+        const clearRecordsTriggerBtn = document.getElementById('clear-records-trigger-btn');
+        const clearKeyInput = document.getElementById('clear-key-input');
+        const confirmClearBtn = document.getElementById('confirm-clear-btn');
+        const cancelClearBtn = document.getElementById('cancel-clear-btn');
+        const clearMessage = document.getElementById('clear-message');
+
+        // Variables de estado del quiz
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let playerName = '';
+
+        // Función para mostrar una pantalla y ocultar las demás
+        function showScreen(screen) {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.add('hidden');
+            recordsScreen.classList.add('hidden');
+            screen.classList.remove('hidden');
+        }
+
+        // Función para renderizar el ranking en la pantalla de inicio
+        function renderRanking() {
+            const scores = JSON.parse(localStorage.getItem('eternauta_scores')) || [];
+            rankingList.innerHTML = '';
+            
+            if (scores.length === 0) {
+                rankingList.innerHTML = '<li class="text-center text-gray-400">Aún no hay puntajes guardados.</li>';
+                return;
+            }
+
+            scores.sort((a, b) => b.score - a.score); // Ordena los puntajes de mayor a menor
+
+            // Muestra solo los 5 mejores puntajes en el ranking inicial
+            scores.slice(0, 5).forEach((record, index) => {
+                const li = document.createElement('li');
+                li.classList.add('ranking-item', 'p-3', 'rounded-lg', 'bg-[#121212]');
+                li.innerHTML = `
+                    <span class="font-bold text-blue-300">#${index + 1}</span>
+                    <span class="font-semibold text-white flex-1 text-left ml-4">${record.name}</span>
+                    <span class="font-bold text-yellow-400">${record.score} / ${quizData.length}</span>
+                `;
+                rankingList.appendChild(li);
+            });
+        }
+
+        // Función para empezar el quiz
+        function startQuiz() {
+            playerName = playerNameInput.value.trim();
+            if (playerName === '') {
+                playerNameInput.placeholder = '¡Por favor, ingresa tu nombre!';
+                playerNameInput.classList.add('border-red-500');
+                return;
+            }
+            playerNameInput.classList.remove('border-red-500');
+
+            currentQuestionIndex = 0;
+            score = 0;
+            showScreen(quizScreen);
+            renderQuestion();
+        }
+
+        // Función para renderizar la pregunta actual
+        function renderQuestion() {
+            if (currentQuestionIndex >= quizData.length) {
+                endQuiz();
+                return;
+            }
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            questionText.textContent = currentQuestion.question;
+            answersContainer.innerHTML = '';
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('answer-btn');
+                button.addEventListener('click', () => checkAnswer(option, button));
+                answersContainer.appendChild(button);
+            });
+        }
+
+        // Función para verificar la respuesta del usuario
+        function checkAnswer(selectedOption, button) {
+            const currentQuestion = quizData[currentQuestionIndex];
+            const isCorrect = selectedOption === currentQuestion.answer;
+            Array.from(answersContainer.children).forEach(btn => btn.disabled = true);
+
+            if (isCorrect) {
+                score++;
+                button.classList.add('correct');
+            } else {
+                button.classList.add('incorrect');
+                const correctButton = Array.from(answersContainer.children).find(btn => btn.textContent === currentQuestion.answer);
+                if (correctButton) {
+                    correctButton.classList.add('correct');
+                }
+            }
+
+            setTimeout(() => {
+                currentQuestionIndex++;
+                renderQuestion();
+            }, 1000);
+        }
+
+        // Función para terminar el quiz y mostrar los resultados
+        function endQuiz() {
+            saveScore();
+            showScreen(resultsScreen);
+            scoreText.textContent = `Tu puntaje es: ${score} de ${quizData.length}`;
+            scoreText.style.color = score === quizData.length ? '#10b981' : score > 0 ? '#fde047' : '#ef4444';
+            savedNameText.textContent = `Tu puntaje ha sido guardado como "${playerName}".`;
+        }
+
+        // Función para guardar el puntaje en localStorage
+        function saveScore() {
+            const scores = JSON.parse(localStorage.getItem('eternauta_scores')) || [];
+            scores.push({
+                name: playerName,
+                score: score,
+                timestamp: new Date().toLocaleString()
+            });
+            localStorage.setItem('eternauta_scores', JSON.stringify(scores));
+        }
+
+        // Función para mostrar la lista de puntajes completa
+        function showRecords() {
+            showScreen(recordsScreen);
+            const scores = JSON.parse(localStorage.getItem('eternauta_scores')) || [];
+            recordsList.innerHTML = '';
+            
+            if (scores.length === 0) {
+                recordsList.innerHTML = '<li class="text-center text-gray-400">Aún no hay puntajes guardados.</li>';
+                return;
+            }
+
+            scores.sort((a, b) => b.score - a.score);
+
+            scores.forEach((record, index) => {
+                const li = document.createElement('li');
+                li.classList.add('p-3', 'rounded-lg', 'bg-[#121212]');
+                li.innerHTML = `<span class="font-bold text-white">${record.name}</span>: ${record.score} / ${quizData.length} <span class="text-gray-400">(${record.timestamp})</span>`;
+                recordsList.appendChild(li);
+            });
+        }
+
+        // Event Listeners
+        startBtn.addEventListener('click', startQuiz);
+        restartBtn.addEventListener('click', () => {
+            playerNameInput.value = '';
+            showScreen(startScreen);
+            renderRanking();
+        });
+        viewRecordsBtn.addEventListener('click', showRecords);
+        backToStartBtn.addEventListener('click', () => {
+            showScreen(startScreen);
+            renderRanking();
+        });
+
+        clearRecordsTriggerBtn.addEventListener('click', () => {
+            clearModal.classList.remove('hidden');
+        });
+
+        cancelClearBtn.addEventListener('click', () => {
+            clearModal.classList.add('hidden');
+            clearKeyInput.value = '';
+            clearMessage.classList.add('hidden');
+        });
+
+        confirmClearBtn.addEventListener('click', () => {
+            if (clearKeyInput.value === 'dante') {
+                localStorage.removeItem('eternauta_scores');
+                showRecords();
+                clearModal.classList.add('hidden');
+                clearKeyInput.value = '';
+                clearMessage.classList.add('hidden');
+            } else {
+                clearMessage.classList.remove('hidden');
+            }
+        });
+
+        // Inicia la aplicación mostrando la pantalla de inicio y el ranking
+        showScreen(startScreen);
+        renderRanking();
+    </script>
+
+</body>
+</html>
